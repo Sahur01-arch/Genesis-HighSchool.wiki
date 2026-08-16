@@ -2,7 +2,7 @@
 
 > Server: **Genesis** (Purpur 1.21.1) — dulu bernama UNDERCITY
 > Repo custom feature: https://github.com/Sahur01-arch/Genesis-HighSchool
-> Dokumen ini merangkum **seluruh command** yang tersedia di server: baik command **custom buatan sendiri** (folder `OpenJS/` di repo) maupun command bawaan **46 plugin** yang terpasang (5 Paper Plugins + 41 Bukkit Plugins, sesuai log panel server).
+> Dokumen ini merangkum **seluruh command** yang tersedia di server: baik command **custom buatan sendiri** (folder `OpenJS/` di repo) maupun command bawaan **47 plugin** yang terpasang (5 Paper Plugins + 41 Bukkit Plugins dari log panel server + 1 plugin tambahan EvenMoreFish).
 
 ---
 
@@ -323,6 +323,74 @@ Semua command di bagian ini dibuat sendiri lewat script OpenJS (`main.js` → lo
 
 ---
 
+## 🎣 BAGIAN 3 — EvenMoreFish (Plugin Tambahan)
+
+> Sumber: https://modrinth.com/plugin/evenmorefish
+> Kategori: Economy / Game Mechanics / Minigame • Butuh **Java 21**, jalan di Paper/Folia
+> **Dependency wajib:** Vault & PlaceholderAPI (keduanya sudah ada di server ini) — kalau salah satu hilang, plugin gagal load atau fish custom tidak bisa ditangkap.
+
+### Apa itu EvenMoreFish?
+Plugin ekstensi memancing yang mengubah `/fishing rod` biasa jadi sistem RPG mini: lebih dari 70 jenis ikan custom (dengan rarity, panjang/berat, biome-specific), sistem **kompetisi memancing**, **toko jual ikan**, **jurnal koleksi**, dan **bait (umpan)** yang menaikkan peluang dapat ikan langka.
+
+### 📜 Daftar Command
+| Command | Kegunaan |
+|---|---|
+| `/emf` atau `/emf help` | Menampilkan daftar bantuan command |
+| `/emf gui` | Membuka menu GUI utama plugin (cara termudah untuk player) |
+| `/emf shop` | Membuka toko untuk menjual hasil tangkapan ikan |
+| `/emf top` | Melihat papan peringkat kompetisi yang sedang/baru berjalan |
+| `/emf journal` | Membuka jurnal — catatan ikan apa saja yang sudah pernah ditangkap player |
+| `/emf applybaits` | Membuka GUI untuk memasang umpan (bait) ke pancingan |
+| `/emf toggle` | Mengatur notifikasi pribadi, mis. `/emf toggle catchMessage` untuk mematikan pesan "berhasil menangkap ikan" |
+| `/emf admin reload` | Me-reload seluruh konfigurasi plugin (admin) |
+| `/emf admin competition start <detik> <tipe>` | Memulai kompetisi manual, `<tipe>` diisi salah satu dari `LARGEST_FISH`, `MOST_FISH`, `SPECIFIC_FISH`, `SPECIFIC_RARITY`, `LARGEST_TOTAL`, `SHORTEST_FISH`, `SHORTEST_TOTAL`, `RANDOM` (admin) |
+| `/emf admin bait <bait> <jumlah> <player>` | Memberi bait ke player tertentu (admin) |
+| `/emf admin rawitem` | Mengambil raw-NBT dari item yang dipegang, berguna saat membuat fish/rod custom (admin) |
+
+> Catatan: sejak versi 2.0.0, **nama command & subcommand bisa diganti sendiri** lewat `config.yml` — jadi kalau di server ternyata `/emf` diganti jadi alias lain, cek dulu file config-nya.
+
+### 🔑 Permission
+| Permission | Fungsi |
+|---|---|
+| `emf.admin` | Akses semua command admin (`/emf admin ...`), default: OP |
+| `emf.shop` | Akses `/emf shop` |
+| `emf.top` | Akses `/emf top` |
+| `emf.toggle` | Akses `/emf toggle` (bisa dipecah lebih detail per jenis toggle) |
+| `emf.use_rod` | Hanya dibutuhkan kalau `requires-fishing-permission: true` di config — artinya player butuh permission ini dulu baru bisa mancing ikan custom |
+
+### 🧭 Tutorial Penggunaan (untuk Player)
+1. **Mulai memancing seperti biasa** — lempar pancingan (fishing rod) ke air. Selama tidak ada batasan biome/region di config, ikan custom bisa muncul kapan saja.
+2. **Cek hasil tangkapan** — ikan custom yang didapat otomatis masuk inventory (atau langsung ke inventory kalau opsi "auto-pickup" aktif di config).
+3. **Jual hasil pancingan** — buka `/emf shop`, harga dihitung dari kombinasi **rarity × panjang ikan**, jadi ikan besar & langka jelas lebih mahal.
+4. **Pasang umpan (bait)** — kalau sudah dapat bait dari hasil mancing, buka `/emf applybaits` untuk memasang ke pancingan agar peluang dapat ikan tertentu naik.
+5. **Lihat progres koleksi** — `/emf journal` menampilkan ikan apa saja yang sudah/belum pernah ditangkap, cocok buat yang suka collector-style gameplay.
+6. **Ikut kompetisi** — kalau ada kompetisi aktif (biasanya ditandai bossbar timer di layar), cukup mancing seperti biasa untuk otomatis ikut. Cek posisi sendiri lewat `/emf top`.
+
+### 🛠️ Tutorial Setup (untuk Admin/Staff)
+1. Pastikan **Vault** dan **PlaceholderAPI** sudah terpasang di folder `plugins/` (bukan di subfolder) — keduanya sudah ada di server ini, tinggal pastikan urutan load tidak error saat restart.
+2. Konfigurasi awal ada di `plugins/EvenMoreFish/config.yml` — di sini bisa atur:
+   - Apakah ikan custom butuh permission (`requires-fishing-permission`)
+   - Region/biome mana saja yang boleh memancing ikan custom (integrasi WorldGuard, yang sudah terpasang di server)
+   - Currency & multiplier ekonomi untuk `/emf shop`
+3. Untuk membuat kompetisi terjadwal otomatis (bukan manual), edit file di folder `competitions/` — atur tipe kompetisi, durasi, dan reward pemenang (Command, Message, Money, Effect, Item, dll).
+4. Untuk membuat/edit ikan custom, edit file rarity & fish di folder config plugin. Kalau butuh ambil raw-NBT dari item unik (mis. ikan bertekstur custom), pegang item lalu jalankan `/emf admin rawitem`.
+5. Setelah mengubah config, jalankan `/emf admin reload` — tidak perlu restart server penuh.
+6. **Placeholder** untuk hologram/leaderboard papan kompetisi (PlaceholderAPI, sudah terpasang):
+   - `%emf_competition_place_player_1%` — nama player posisi 1 di kompetisi berjalan
+   - `%emf_competition_place_size_1%` — ukuran ikan posisi 1
+   - `%emf_competition_place_fish_1%` — nama ikan posisi 1 (angka bisa diganti sesuai posisi ke berapa)
+   - `%emf_competition_time_left%` — sisa waktu kompetisi berjalan
+
+### ⚠️ Troubleshooting Umum
+| Masalah | Penyebab & Solusi |
+|---|---|
+| Plugin gagal load | Vault/PlaceholderAPI tidak ada atau ditaruh di subfolder — pindahkan ke root `plugins/`, lalu restart |
+| Player tidak bisa dapat ikan custom | Biasanya karena PlaceholderAPI belum aktif, atau `requires-fishing-permission: true` tapi player belum punya `emf.use_rod` |
+| `/emf shop` / command lain bilang "no permission" | Cek permission node terkait di atas, atau coba jalankan command via console panel untuk tes cepat |
+| Kompetisi tidak mulai lewat command | Cek urutan argumen `/emf admin competition start <detik> <tipe>` — typo kecil bikin command gagal diam-diam |
+
+---
+
 ## 🗂️ Alur Teknis Singkat (untuk referensi developer)
 
 1. `main.js` menunggu **LuckPerms** siap dulu (`task.waitForPlugin`)
@@ -332,4 +400,4 @@ Semua command di bagian ini dibuat sendiri lewat script OpenJS (`main.js` → lo
 
 ---
 
-*Dokumen ini digenerate berdasarkan isi repo [Genesis-HighSchool](https://github.com/Sahur01-arch/Genesis-HighSchool) (folder `OpenJS/`) dan daftar 46 plugin dari log panel server. Beberapa command plugin pihak ketiga bisa berbeda tergantung versi/config — cross-check ke `/plugins/<NamaPlugin>/config.yml` atau `/help <plugin>` in-game kalau ada yang tidak sesuai.*
+*Dokumen ini digenerate berdasarkan isi repo [Genesis-HighSchool](https://github.com/Sahur01-arch/Genesis-HighSchool) (folder `OpenJS/`), daftar 46 plugin dari log panel server, dan dokumentasi resmi [EvenMoreFish](https://modrinth.com/plugin/evenmorefish) (sumber tambahan). Beberapa command plugin pihak ketiga bisa berbeda tergantung versi/config — cross-check ke `/plugins/<NamaPlugin>/config.yml` atau `/help <plugin>` in-game kalau ada yang tidak sesuai.*
